@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>场记 · 大学生活 AI 导演</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --paper:#F7F1E6;
+  --card:#FFFBF3;
+  --ink:#211D18;
+  --muted:#6B6258;
+  --line:#D9CCB9;
+  --accent:#C24A26;
+  --accent-dark:#9E3418;
+  --accent-soft:#FBE7DC;
+  --green:#2F5D50;
+  --green-soft:#E3EEE8;
+  --radius:20px;
+  --shadow:0 20px 60px rgba(60,35,15,.16);
+  --serif:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+html,body{min-height:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:radial-gradient(circle at 20% 10%,#FCF7EE 0,#F1E6D4 50%,#E4D2B8 100%);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.app{
+  width:min(100%,560px);
+  min-height:min(900px,calc(100vh - 48px));
+  background:var(--paper);
+  border:1px solid rgba(60,35,15,.16);
+  border-radius:32px;
+  box-shadow:var(--shadow);
+  padding:22px 22px 26px;
+  display:flex;
+  flex-direction:column;
+}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;font:600 22px/1 var(--serif);letter-spacing:2px}
+.logo{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--accent);color:#FFF9F0;
+  display:flex;align-items:center;justify-content:center;
+  font:700 18px/1 var(--serif);
+  box-shadow:0 3px 0 var(--accent-dark);
+}
+.tag{
+  font:700 11px/1.2 var(--sans);letter-spacing:1px;
+  color:var(--accent-dark);background:var(--accent-soft);
+  padding:6px 10px;border-radius:999px;
+}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.active{display:flex}
+.step{margin:0 0 8px;font:700 12px/1.2 var(--sans);letter-spacing:1.4px;color:var(--accent-dark)}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:600}
+h2{font-size:32px;line-height:1.28}
+.sub{margin:8px 0 0;font-size:16px;line-height:1.7;color:var(--muted)}
+.btn{
+  min-height:56px;padding:14px 18px;border-radius:16px;
+  border:1px solid transparent;
+  font:700 17px/1.2 var(--sans);
+  cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .12s ease,border-color .12s ease,background .12s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#FFF9F0;box-shadow:0 5px 0 var(--accent-dark)}
+.btn-primary:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accent-dark)}
+.btn-primary:disabled{background:#D8C7B6;color:#8B7A6A;box-shadow:0 5px 0 #C4B2A0;cursor:not-allowed}
+.btn-secondary{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent-dark)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-block{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1 1 150px}
+.link{
+  background:none;border:0;padding:8px 0;margin:0;
+  color:var(--muted);font:600 13px/1.4 var(--sans);
+  text-decoration:underline;cursor:pointer;
+}
+.hint{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.footer{margin:14px 0 0;text-align:center;font-size:12px;line-height:1.6;color:var(--muted)}
+
+/* welcome */
+.welcome{justify-content:center;gap:14px;padding:6px 2px}
+.welcome .big-logo{
+  width:74px;height:74px;border-radius:22px;
+  background:var(--accent);color:#FFF9F0;
+  display:flex;align-items:center;justify-content:center;
+  font:700 36px/1 var(--serif);
+  box-shadow:0 6px 0 var(--accent-dark);
+}
+.welcome h1{font-size:66px;line-height:1;letter-spacing:8px;margin-top:4px}
+.welcome .tagline{font:600 24px/1.4 var(--serif);margin:0}
+.welcome .lead{font-size:17px;line-height:1.8;color:var(--muted);margin:0}
+.preview{display:flex;gap:8px;margin:4px 0 6px}
+.preview div{
+  flex:1;aspect-ratio:9/16;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);background:#E7DAC8;
+  box-shadow:0 6px 14px rgba(70,45,20,.10);
+}
+.preview svg{width:100%;height:100%;display:block}
+.welcome .btn{margin-top:4px}
+
+/* today */
+.shot-list{margin-top:4px}
+.shot{
+  position:relative;
+  background:var(--card);border:2px solid var(--line);border-radius:18px;
+  padding:12px;margin-top:12px;
+  transition:border-color .15s ease,background .15s ease;
+}
+.shot-file{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+.shot.selected{border-color:var(--accent);background:#FFF7EF}
+.shot-main{
+  width:100%;display:flex;gap:14px;align-items:stretch;text-align:left;
+  background:transparent;border:0;padding:0;margin:0;cursor:pointer;color:var(--ink);
+}
+.shot .thumb{
+  position:relative;width:76px;flex-shrink:0;aspect-ratio:9/16;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:#E7DAC8;
+}
+.shot .thumb svg,.shot .thumb img,.shot .thumb video{width:100%;height:100%;display:block;object-fit:cover}
+.shot .thumb [hidden]{display:none}
+.shot-upload{
+  width:100%;min-height:44px;margin-top:10px;padding:8px 10px;
+  border-radius:12px;border:1px dashed var(--line);background:transparent;
+  color:var(--muted);font:700 13px/1.2 var(--sans);cursor:pointer;
+}
+.shot-upload:hover{border-color:var(--accent);color:var(--accent-dark)}
+.shot-upload.has-media{background:var(--green-soft);border-style:solid;border-color:transparent;color:var(--green)}
+.shot-text{flex:1;min-width:0;position:relative;padding-right:56px}
+.shot-no{font:700 12px/1 Consolas,monospace;letter-spacing:1px;color:var(--accent-dark)}
+.shot h3{font-size:20px;line-height:1.35;margin:5px 0 4px}
+.shot p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.state{
+  position:absolute;right:0;top:0;
+  padding:5px 10px;border-radius:999px;
+  font:700 12px/1.2 var(--sans);
+  background:#EFE4D2;color:var(--muted);
+}
+.shot.selected .state{background:var(--green-soft);color:var(--green)}
+.today .btn-primary{margin-top:18px}
+
+/* vlog */
+.stage-wrap{display:flex;justify-content:center;margin:14px 0 10px}
+.stage{
+  position:relative;width:min(100%,300px);aspect-ratio:9/16;
+  border-radius:24px;overflow:hidden;background:#111;
+  border:5px solid #2A2520;box-shadow:0 14px 30px rgba(30,20,10,.25);
+}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .55s ease}
+.scene.active{opacity:1}
+.scene>svg{width:100%;height:100%;display:block}
+.scene .media-layer{position:absolute;inset:0;display:none;background:#111}
+.scene.has-media .media-layer{display:block}
+.scene.has-media>svg{display:none}
+.scene .media-layer img,.scene .media-layer video{width:100%;height:100%;display:block;object-fit:cover}
+.scene .media-layer [hidden]{display:none}
+.caption{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:76px 18px 24px;
+  background:linear-gradient(180deg,transparent,rgba(20,12,6,.74));
+  color:#FFF8EC;font:600 22px/1.45 var(--serif);
+  text-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.stage[data-style="funny"] .caption{font-family:var(--sans);font-weight:800}
+.stage[data-style="cinematic"] .caption{letter-spacing:1px}
+.stage-top{
+  position:absolute;top:0;left:0;right:0;
+  display:flex;justify-content:space-between;gap:8px;
+  padding:14px 16px;color:#FFF8EC;
+  font:700 11px/1 Consolas,monospace;
+  text-shadow:0 1px 6px rgba(0,0,0,.5);
+}
+.stage-top .privacy{font-family:var(--sans);font-weight:700;letter-spacing:0}
+.stage-progress{
+  position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:rgba(255,255,255,.25);
+}
+.stage-progress i{display:block;height:100%;width:0;background:#FFD27A}
+.play-overlay{
+  position:absolute;inset:0;border:0;cursor:pointer;
+  background:rgba(0,0,0,.18);
+  display:flex;align-items:center;justify-content:center;
+}
+.play-overlay.hidden{display:none}
+.play-overlay span{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,251,243,.96);color:var(--accent-dark);
+  border-radius:999px;padding:13px 24px;
+  font:700 16px/1 var(--sans);
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+.play-overlay svg{width:18px;height:18px;fill:currentColor}
+.mosaic-face,.mosaic-door{
+  position:absolute;display:none;
+  border:1px solid rgba(255,255,255,.6);
+  background:repeating-conic-gradient(#3A2A1E 0 25%,#FFF6E6 0 50%) 0 0/10px 10px;
+}
+.stage.privacy-on .mosaic-face,
+.stage.privacy-on .mosaic-door{display:block}
+.stage.privacy-on .scene.has-media .mosaic-face,
+.stage.privacy-on .scene.has-media .mosaic-door{display:none}
+.mosaic-face{left:42.6%;top:37.8%;width:13%;height:7.3%}
+.mosaic-door{left:76.9%;top:40.6%;width:10.4%;height:3.5%}
+.vlog-controls{display:grid;gap:10px}
+.check{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:12px 14px;font:600 15px/1.3 var(--sans);cursor:pointer;
+}
+.check input{width:24px;height:24px;accent-color:var(--green);cursor:pointer}
+.copy{
+  background:#FFF8EC;border:1px dashed var(--line);border-radius:16px;
+  padding:14px;margin-top:10px;
+}
+.export-box{margin-top:10px}
+.export-box[hidden]{display:none}
+.copy h3{font-size:20px;line-height:1.35;margin:0 0 6px}
+.copy p{margin:0 0 6px;font-size:14px;line-height:1.7}
+.copy .tags{color:var(--green);font-weight:700;margin:0}
+.vlog .btn-primary{margin-top:14px}
+
+/* timeline */
+.count{
+  background:linear-gradient(135deg,#2F5D50,#22443B);
+  color:#F8F1E3;border-radius:20px;padding:18px;margin-top:4px;
+}
+.count .big{font:700 56px/1 var(--serif);letter-spacing:2px}
+.count .unit{font-size:15px;opacity:.86;margin-left:4px}
+.count p{margin:8px 0 0;font-size:13px;line-height:1.6;opacity:.84}
+.memory{
+  display:flex;gap:12px;align-items:center;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:12px;margin-top:10px;
+}
+.memory .mini{
+  width:52px;flex-shrink:0;aspect-ratio:9/16;border-radius:8px;overflow:hidden;
+  border:1px solid var(--line);background:#E7DAC8;
+}
+.memory .mini svg{width:100%;height:100%;display:block}
+.memory h3{font-size:17px;line-height:1.3;margin:0 0 3px}
+.memory p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.bar{height:8px;border-radius:999px;background:#E3D5C3;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.timeline .btn-primary{margin-top:16px}
+.timeline .link{align-self:center;margin-top:4px}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:28px;z-index:99;
+  transform:translate(-50%,10px);
+  background:#211D18;color:#FFF8EC;
+  padding:10px 16px;border-radius:999px;
+  font:700 14px/1.4 var(--sans);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  max-width:calc(100% - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:600px){
+  body{padding:0;display:block}
+  .app{width:100%;min-height:100vh;border-radius:0;border:0;box-shadow:none;padding:18px 16px 24px}
+  .welcome h1{font-size:56px}
+  h2{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- 场景插画：程序绘制，无外部图片 -->
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4D8B6"/><stop offset="1" stop-color="#E9BE92"/>
+    </linearGradient>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCE7C8"/><stop offset="1" stop-color="#F2B27A"/>
+    </linearGradient>
+    <radialGradient id="g-glow">
+      <stop offset="0" stop-color="#FFDC96" stop-opacity=".5"/><stop offset="1" stop-color="#FFDC96" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g-sun">
+      <stop offset="0" stop-color="#FFF1CC" stop-opacity=".9"/><stop offset="1" stop-color="#FFF1CC" stop-opacity="0"/>
+    </radialGradient>
+
+    <symbol id="scene-corridor" viewBox="0 0 540 960">
+      <rect width="540" height="960" fill="url(#g-wall)"/>
+      <rect width="540" height="88" fill="#000" opacity=".07"/>
+      <rect y="700" width="540" height="260" fill="#B97A56"/>
+      <path d="M0 716H540M0 762H540M0 808H540M0 854H540M0 900H540" stroke="#000" stroke-opacity=".09" stroke-width="2"/>
+      <g stroke="#6B4A36" stroke-width="7">
+        <rect x="30" y="130" width="95" height="410" fill="url(#g-sky)"/>
+        <rect x="155" y="130" width="95" height="410" fill="url(#g-sky)"/>
+        <rect x="280" y="130" width="95" height="410" fill="url(#g-sky)"/>
+      </g>
+      <path d="M77.5 130V540M30 314.5H125M202.5 130V540M155 314.5H250M327.5 130V540M280 314.5H375" stroke="#6B4A36" stroke-width="5"/>
+      <path d="M30 540H125L295 960H120ZM155 540H250L420 960H245ZM280 540H375L540 960H370Z" fill="#FFF6E6" opacity=".12"/>
+      <rect x="400" y="250" width="115" height="450" rx="6" fill="#6B4A36"/>
+      <rect x="414" y="270" width="87" height="150" rx="4" fill="#FFF" opacity=".12"/>
+      <circle cx="495" cy="480" r="5" fill="#FFF6E6"/>
+      <rect x="372" y="80" width="140" height="130" rx="6" fill="#FFF6E6"/>
+      <path d="M388 105H496M388 127H496M388 149H496M388 171H496" stroke="#000" stroke-opacity=".16" stroke-width="3"/>
+      <circle cx="455" cy="45" r="24" fill="#FFF6E6" stroke="#6B4A36" stroke-width="4"/>
+      <path d="M455 45V30M455 45L468 50" stroke="#6B4A36" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="180" cy="720" rx="45" ry="12" fill="#000" opacity=".16"/>
+      <path d="M172 660L162 710M188 660L200 708" stroke="#3A2A1E" stroke-width="10" stroke-linecap="round"/>
+      <rect x="154" y="560" width="52" height="115" rx="20" fill="#3A2A1E"/>
+      <rect x="138" y="575" width="24" height="70" rx="10" fill="#C8553D"/>
+      <circle cx="180" cy="535" r="22" fill="#3A2A1E"/>
+      <path d="M202 590L220 630" stroke="#3A2A1E" stroke-width="9" stroke-linecap="round"/>
+      <rect x="70" y="28" width="90" height="8" rx="4" fill="#FFF6E6"/>
+      <rect x="230" y="28" width="90" height="8" rx="4" fill="#FFF6E6"/>
+      <rect x="390" y="28" width="90" height="8" rx="4" fill="#FFF6E6"/>
+    </symbol>
+
+    <symbol id="scene-canteen" viewBox="0 0 540 960">
+      <rect width="540" height="960" fill="url(#g-wall)"/>
+      <path d="M90 0V620M180 0V620M270 0V620M360 0V620M450 0V620M0 90H540M0 180H540M0 270H540M0 360H540M0 450H540M0 540H540" stroke="#000" stroke-opacity=".06" stroke-width="2"/>
+      <rect x="50" y="60" width="440" height="150" rx="10" fill="#6B4A36"/>
+      <rect x="75" y="90" width="160" height="14" rx="7" fill="#FFF" opacity=".2"/>
+      <rect x="75" y="126" width="220" height="14" rx="7" fill="#FFF" opacity=".2"/>
+      <rect x="75" y="162" width="280" height="14" rx="7" fill="#FFF" opacity=".2"/>
+      <rect y="600" width="540" height="40" fill="#6B4A36"/>
+      <rect y="640" width="540" height="320" fill="#B97A56"/>
+      <rect x="60" y="470" width="150" height="130" rx="18" fill="#3A2A1E"/>
+      <rect x="50" y="455" width="170" height="28" rx="14" fill="#6B4A36"/>
+      <g fill="#FFF6E6" opacity=".25">
+        <circle cx="110" cy="410" r="22"/><circle cx="150" cy="370" r="18"/><circle cx="95" cy="340" r="14"/><circle cx="170" cy="320" r="12"/>
+      </g>
+      <g>
+        <rect x="270" y="570" width="44" height="26" rx="10" fill="#FFF6E6"/><rect x="278" y="566" width="28" height="10" rx="5" fill="#C8553D"/>
+        <rect x="328" y="570" width="44" height="26" rx="10" fill="#FFF6E6"/><rect x="336" y="566" width="28" height="10" rx="5" fill="#C8553D"/>
+        <rect x="386" y="570" width="44" height="26" rx="10" fill="#FFF6E6"/><rect x="394" y="566" width="28" height="10" rx="5" fill="#C8553D"/>
+        <rect x="444" y="570" width="44" height="26" rx="10" fill="#FFF6E6"/><rect x="452" y="566" width="28" height="10" rx="5" fill="#C8553D"/>
+      </g>
+      <rect x="250" y="545" width="200" height="16" rx="8" fill="#6B4A36"/>
+      <path d="M560 430L430 500" stroke="#3A2A1E" stroke-width="22" stroke-linecap="round"/>
+      <circle cx="430" cy="500" r="18" fill="#FFF6E6"/>
+      <path d="M430 500L375 535" stroke="#6B4A36" stroke-width="8" stroke-linecap="round"/>
+      <path d="M351 545A24 24 0 0 0 399 545Z" fill="#6B4A36"/>
+      <circle cx="270" cy="300" r="180" fill="url(#g-glow)"/>
+    </symbol>
+
+    <symbol id="scene-dorm" viewBox="0 0 540 960">
+      <rect width="540" height="960" fill="url(#g-wall)"/>
+      <rect y="700" width="540" height="260" fill="#B97A56"/>
+      <rect x="0" y="520" width="220" height="180" rx="12" fill="#6B4A36"/>
+      <rect x="10" y="500" width="200" height="70" rx="18" fill="#FFF6E6"/>
+      <rect x="0" y="690" width="220" height="30" rx="8" fill="#6B4A36"/>
+      <rect x="40" y="510" width="28" height="55" rx="8" fill="#C8553D"/>
+      <rect x="90" y="510" width="28" height="55" rx="8" fill="#C8553D"/>
+      <rect x="140" y="510" width="28" height="55" rx="8" fill="#C8553D"/>
+      <rect x="370" y="170" width="140" height="560" rx="8" fill="#6B4A36"/>
+      <rect x="390" y="200" width="100" height="160" rx="6" fill="#FFF" opacity=".1"/>
+      <rect x="415" y="390" width="56" height="34" rx="6" fill="#FFF6E6"/>
+      <text x="443" y="415" text-anchor="middle" font-size="22" font-weight="700" fill="#3A2A1E" font-family="Arial,sans-serif">402</text>
+      <circle cx="485" cy="520" r="6" fill="#FFF6E6"/>
+      <rect x="230" y="620" width="170" height="18" rx="8" fill="#6B4A36"/>
+      <path d="M250 638V730M380 638V730" stroke="#6B4A36" stroke-width="8"/>
+      <rect x="90" y="720" width="80" height="70" rx="18" fill="#C8553D"/>
+      <rect x="105" y="730" width="50" height="20" rx="10" fill="#FFF6E6"/>
+      <rect x="300" y="750" width="40" height="22" rx="10" fill="#3A2A1E"/>
+      <rect x="345" y="750" width="40" height="22" rx="10" fill="#3A2A1E"/>
+      <path d="M253 560L245 640M277 560L287 640" stroke="#3A2A1E" stroke-width="12" stroke-linecap="round"/>
+      <rect x="233" y="430" width="64" height="140" rx="22" fill="#3A2A1E"/>
+      <circle cx="265" cy="398" r="25" fill="#FFF6E6"/>
+      <path d="M239 392A26 26 0 0 1 291 392Z" fill="#6B4A36"/>
+      <path d="M237 470L200 520M293 470L325 510" stroke="#3A2A1E" stroke-width="11" stroke-linecap="round"/>
+      <rect x="300" y="300" width="140" height="58" rx="28" fill="#FFF6E6"/>
+      <circle cx="320" cy="365" r="10" fill="#FFF6E6"/>
+      <circle cx="340" cy="380" r="6" fill="#FFF6E6"/>
+      <text x="370" y="336" text-anchor="middle" font-size="20" font-weight="600" fill="#3A2A1E" font-family="PingFang SC,Microsoft YaHei,sans-serif">钥匙呢？</text>
+      <rect x="40" y="200" width="100" height="130" rx="4" fill="#FFF6E6"/>
+      <rect x="55" y="220" width="70" height="70" rx="4" fill="#C8553D"/>
+      <path d="M60 310H120" stroke="#6B4A36" stroke-width="4"/>
+    </symbol>
+
+    <symbol id="scene-playground" viewBox="0 0 540 960">
+      <rect width="540" height="640" fill="url(#g-sky)"/>
+      <circle cx="370" cy="330" r="180" fill="url(#g-sun)"/>
+      <circle cx="370" cy="330" r="46" fill="#FFF1CC"/>
+      <g fill="#FFF6E6" opacity=".35">
+        <rect x="80" y="150" width="120" height="28" rx="14"/>
+        <rect x="210" y="210" width="120" height="28" rx="14"/>
+        <rect x="340" y="130" width="120" height="28" rx="14"/>
+      </g>
+      <g fill="#000" opacity=".18">
+        <rect x="0" y="500" width="40" height="140"/><rect x="72" y="475" width="60" height="165"/><rect x="144" y="520" width="40" height="120"/>
+        <rect x="216" y="490" width="60" height="150"/><rect x="288" y="510" width="40" height="130"/><rect x="360" y="470" width="60" height="170"/>
+        <rect x="432" y="500" width="40" height="140"/><rect x="504" y="480" width="36" height="160"/>
+      </g>
+      <rect y="600" width="540" height="360" fill="#7D8F62"/>
+      <ellipse cx="270" cy="820" rx="420" ry="190" fill="none" stroke="#C8553D" stroke-width="26" opacity=".75"/>
+      <ellipse cx="270" cy="820" rx="420" ry="190" fill="none" stroke="#FFF6E6" stroke-width="4" opacity=".5"/>
+      <g fill="#3A2A1E">
+        <circle cx="230" cy="686" r="13"/><rect x="219" y="700" width="22" height="55" rx="9"/>
+        <circle cx="290" cy="696" r="12"/><rect x="280" y="709" width="20" height="50" rx="8"/>
+      </g>
+      <path d="M225 755L220 790M235 755L241 790M285 759L281 792M295 759L301 792" stroke="#3A2A1E" stroke-width="6" stroke-linecap="round"/>
+      <path d="M420 700V620H500V700" fill="none" stroke="#FFF6E6" stroke-width="5"/>
+      <g fill="none" stroke="#3A2A1E" stroke-width="2">
+        <path d="M120 230A8 8 0 0 1 136 230M160 250A8 8 0 0 1 176 250M200 230A8 8 0 0 1 216 230"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="app" id="app" data-screen="welcome">
+  <header class="top">
+    <div class="brand"><span class="logo">场</span><span>场记</span></div>
+    <span class="tag">演示版</span>
+  </header>
+
+  <!-- 0. 欢迎 -->
+  <section class="screen welcome active" id="screen-welcome">
+    <div class="big-logo">场</div>
+    <p class="step" style="margin:0">生活记录 · 每日三镜</p>
+    <h1>场记</h1>
+    <p class="tagline">每天三镜，自动成片。</p>
+    <p class="lead">你负责生活，我负责成片。<br>点一下，看完整流程：选 3 个镜头 → AI 剪成片 → 存进时间轴。</p>
+    <div class="preview" aria-hidden="true">
+      <div><svg viewBox="0 0 540 960"><use href="#scene-corridor"/></svg></div>
+      <div><svg viewBox="0 0 540 960"><use href="#scene-canteen"/></svg></div>
+      <div><svg viewBox="0 0 540 960"><use href="#scene-playground"/></svg></div>
+    </div>
+    <button class="btn btn-primary btn-block" data-action="start" type="button">开始体验</button>
+    <p class="hint" style="text-align:center">这是演示版：示例画面由程序绘制，AI 分析为演示效果。</p>
+  </section>
+
+  <!-- 1. 今日三镜 -->
+  <section class="screen today" id="screen-today">
+    <p class="step">第 1 步 / 共 3 步</p>
+    <h2>今天，拍这 3 个镜头</h2>
+    <p class="sub">3 个是故意的：少一点，才拍得完。不想拍也没关系，已经用示例镜头准备好了；点卡片可以选「要 / 不要」。</p>
+    <div class="shot-list" id="shotList">
+      <div class="shot selected" data-shot-card="0">
+        <button class="shot-main" data-action="shot" data-shot="0" aria-pressed="true" type="button">
+          <div class="thumb">
+            <svg viewBox="0 0 540 960"><use href="#scene-corridor"/></svg>
+            <img class="thumb-media" alt="" hidden>
+            <video class="thumb-media" muted loop playsinline preload="metadata" hidden></video>
+          </div>
+          <div class="shot-text">
+            <span class="shot-no">SHOT 01</span>
+            <span class="state">要</span>
+            <h3>早上 8:05 的教学楼走廊</h3>
+            <p>拍一段走廊的光，和匆匆走过的人。</p>
+          </div>
+        </button>
+        <button class="shot-upload" data-action="upload" data-shot="0" type="button">用我的照片/视频</button>
+        <input class="shot-file" data-shot="0" type="file" accept="image/*,video/*" aria-label="上传照片或视频，替换镜头 1">
+      </div>
+      <div class="shot selected" data-shot-card="1">
+        <button class="shot-main" data-action="shot" data-shot="1" aria-pressed="true" type="button">
+          <div class="thumb">
+            <svg viewBox="0 0 540 960"><use href="#scene-canteen"/></svg>
+            <img class="thumb-media" alt="" hidden>
+            <video class="thumb-media" muted loop playsinline preload="metadata" hidden></video>
+          </div>
+          <div class="shot-text">
+            <span class="shot-no">SHOT 02</span>
+            <span class="state">要</span>
+            <h3>食堂阿姨打菜的手</h3>
+            <p>拍下热气、餐盘和阿姨的一勺。</p>
+          </div>
+        </button>
+        <button class="shot-upload" data-action="upload" data-shot="1" type="button">用我的照片/视频</button>
+        <input class="shot-file" data-shot="1" type="file" accept="image/*,video/*" aria-label="上传照片或视频，替换镜头 2">
+      </div>
+      <div class="shot selected" data-shot-card="2">
+        <button class="shot-main" data-action="shot" data-shot="2" aria-pressed="true" type="button">
+          <div class="thumb">
+            <svg viewBox="0 0 540 960"><use href="#scene-dorm"/></svg>
+            <img class="thumb-media" alt="" hidden>
+            <video class="thumb-media" muted loop playsinline preload="metadata" hidden></video>
+          </div>
+          <div class="shot-text">
+            <span class="shot-no">SHOT 03</span>
+            <span class="state">要</span>
+            <h3>室友出门前找钥匙</h3>
+            <p>拍他翻遍书包的 10 秒，或者拍一双拖鞋。</p>
+          </div>
+        </button>
+        <button class="shot-upload" data-action="upload" data-shot="2" type="button">用我的照片/视频</button>
+        <input class="shot-file" data-shot="2" type="file" accept="image/*,video/*" aria-label="上传照片或视频，替换镜头 3">
+      </div>
+    </div>
+    <p class="hint">点「用我的照片/视频」可以换成你自己的素材；只在本机预览，不上传服务器，刷新后消失。</p>
+    <button class="btn btn-primary btn-block" id="generateBtn" data-action="generate" type="button">生成我的 vlog</button>
+    <p class="hint" style="text-align:center">AI 会选片、排顺序、写旁白、配字幕和音乐。</p>
+  </section>
+
+  <!-- 2. 成片 -->
+  <section class="screen vlog" id="screen-vlog">
+    <p class="step">第 2 步 / 共 3 步</p>
+    <h2>AI 剪好了</h2>
+    <p class="sub">先看一遍。不满意，可以换风格、给室友打码，或者回上一步改镜头。</p>
+
+    <div class="stage-wrap">
+      <div class="stage privacy-on" id="stage" data-style="healing">
+        <div class="scene active" data-scene="0">
+          <svg viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice"><use href="#scene-corridor"/></svg>
+          <div class="media-layer"><img class="stage-media" alt="" hidden><video class="stage-media" muted loop playsinline preload="auto" hidden></video></div>
+          <div class="caption" id="cap-0">早上八点的走廊有点冷，</div>
+        </div>
+        <div class="scene" data-scene="1">
+          <svg viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice"><use href="#scene-canteen"/></svg>
+          <div class="media-layer"><img class="stage-media" alt="" hidden><video class="stage-media" muted loop playsinline preload="auto" hidden></video></div>
+          <div class="caption" id="cap-1">但食堂的豆浆是热的。</div>
+        </div>
+        <div class="scene" data-scene="2">
+          <svg viewBox="0 0 540 960" preserveAspectRatio="xMidYMid slice"><use href="#scene-dorm"/></svg>
+          <div class="media-layer"><img class="stage-media" alt="" hidden><video class="stage-media" muted loop playsinline preload="auto" hidden></video></div>
+          <div class="mosaic-face"></div>
+          <div class="mosaic-door"></div>
+          <div class="caption" id="cap-2">室友找钥匙找了五分钟。</div>
+        </div>
+        <div class="stage-top">
+          <span>12.16 / WED</span>
+          <span class="privacy">打码：<span id="privacyState">开</span></span>
+          <span id="sceneNo">01 / 03</span>
+        </div>
+        <div class="stage-progress"><i id="vlogProgress"></i></div>
+        <button class="play-overlay" id="playOverlay" data-action="play" type="button" aria-label="播放 vlog">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>播放</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="vlog-controls">
+      <div class="row">
+        <button class="btn btn-secondary" id="playBtn" data-action="play" type="button">播放</button>
+        <button class="btn btn-secondary" data-action="style" type="button">换风格：<span id="styleName">治愈</span></button>
+      </div>
+      <label class="check">
+        <span>给室友打码（仅示例素材）</span>
+        <input id="privacyToggle" type="checkbox" checked aria-label="给室友打码">
+      </label>
+      <button class="btn btn-secondary btn-block" id="exportBtn" data-action="export" type="button">保存成片</button>
+      <div class="export-box" id="exportBox" hidden>
+        <div class="bar"><i id="exportBar"></i></div>
+        <p class="hint" id="exportText" style="text-align:center">准备中…</p>
+      </div>
+      <p class="hint" style="text-align:center">保存后发到手机，或直接上传 B 站 / 抖音。</p>
+      <button class="btn btn-primary btn-block" data-action="next-timeline" type="button">下一步：存进时间轴</button>
+      <div class="copy">
+        <h3 id="copyTitle">普通的一天，也值得被记住</h3>
+        <p id="copyBody">早八的走廊、食堂的豆浆、室友找钥匙的十分钟。没有大事发生，但这就是我的大学生活。</p>
+        <p class="tags" id="copyTags">#大学生活 #vlog #日常记录 #场记</p>
+      </div>
+      <button class="btn btn-secondary" data-action="copy" type="button">复制发布文案</button>
+      <button class="link" data-action="back-today" type="button">返回上一步，改镜头</button>
+    </div>
+  </section>
+
+  <!-- 3. 时间轴 -->
+  <section class="screen timeline" id="screen-timeline">
+    <p class="step">第 3 步 / 共 3 步</p>
+    <h2>我的时间轴</h2>
+    <p class="sub">每天 30 秒，自动存进这里。只记日期，随时回看。</p>
+
+    <div class="count">
+      <div><span class="big">12月16日</span><span class="unit">周三</span></div>
+      <p>2026 年 12 月 16 日 · 今天</p>
+    </div>
+
+    <div class="memory">
+      <div class="mini"><svg viewBox="0 0 540 960"><use href="#scene-corridor"/></svg></div>
+      <div><h3>12月16日 · 周三</h3><p>早八 · 食堂 · 室友 · 已自动剪成 30 秒</p></div>
+    </div>
+    <div class="memory">
+      <div class="mini"><svg viewBox="0 0 540 960"><use href="#scene-canteen"/></svg></div>
+      <div><h3>12月15日 · 周二</h3><p>3 个镜头 · AI 已排好顺序</p></div>
+    </div>
+    <div class="memory">
+      <div class="mini"><svg viewBox="0 0 540 960"><use href="#scene-playground"/></svg></div>
+      <div><h3>12月12日 · 周六</h3><p>3 个镜头 · 已存档</p></div>
+    </div>
+
+    <button class="btn btn-primary btn-block" data-action="again" type="button">再记一天</button>
+    <button class="link" data-action="home" type="button">回到首页</button>
+    <p class="footer">场记 · 示例数据</p>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const app = $('#app');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  function wrapText(ctx, text, maxWidth){
+    const chars = Array.from(String(text || ''));
+    const lines = [];
+    let cur = '';
+    for (const ch of chars){
+      if (ch === '\n'){ if (cur) lines.push(cur); cur = ''; continue; }
+      const test = cur + ch;
+      if (ctx.measureText(test).width > maxWidth && cur){
+        lines.push(cur);
+        cur = ch;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function downloadBlob(blob, filename){
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 800);
+  }
+
+  function pickMime(){
+    if (!window.MediaRecorder) return '';
+    const list = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    for (const m of list){
+      try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+    }
+    return '';
+  }
+
+  const STYLES = {
+    healing: {
+      name: '治愈',
+      title: '普通的一天，也值得被记住',
+      captions: ['早上八点的走廊有点冷，', '但食堂的豆浆是热的。', '室友找钥匙找了五分钟。'],
+      body: '早八的走廊、食堂的豆浆、室友找钥匙的十分钟。没有大事发生，但这就是我的大学生活。',
+      tags: '#大学生活 #vlog #日常记录 #场记'
+    },
+    funny: {
+      name: '搞笑',
+      title: '我的室友，今天也在找钥匙',
+      captions: ['早八人，早八魂。', '食堂阿姨的手不抖，我的钱包在抖。', '室友找钥匙找了五分钟——钥匙在他手里。'],
+      body: '早八、食堂、找钥匙的室友。大学生活没有彩排，每天都是现场直播。',
+      tags: '#大学生活 #搞笑日常 #室友 #vlog'
+    },
+    cinematic: {
+      name: '文艺',
+      title: '一天的光，落在我们身上',
+      captions: ['光从走廊的窗子斜进来，', '食堂的蒸汽模糊了眼镜，', '宿舍的灯，把夜晚照得很轻。'],
+      body: '走廊的光、食堂的蒸汽、宿舍的夜灯。普通的一天，也有它自己的电影感。',
+      tags: '#大学生活 #电影感vlog #青春 #场记'
+    }
+  };
+
+  const STYLE_ORDER = ['healing', 'funny', 'cinematic'];
+
+  const state = {
+    selected: [true, true, true],
+    uploads: [null, null, null],
+    style: 'healing',
+    privacy: true,
+    playing: false,
+    sceneIndex: 0,
+    elapsed: 0,
+    lastTick: 0,
+    lastActiveMedia: null,
+    raf: null,
+    exporting: false
+  };
+
+  let toastTimer = null;
+
+  function showToast(msg){
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function selectedShots(){
+    return [0, 1, 2].filter(i => state.selected[i]);
+  }
+
+  function showScreen(name){
+    if (name !== 'vlog') stopVlog();
+    $$('.screen').forEach(el => el.classList.toggle('active', el.id === 'screen-' + name));
+    app.dataset.screen = name;
+    if (name === 'today') renderToday();
+    if (name === 'vlog') {
+      resetVlog();
+      renderVlog();
+      const box = $('#exportBox');
+      if (box) box.hidden = true;
+      const eb = $('#exportBtn');
+      if (eb && !state.exporting){ eb.disabled = false; eb.textContent = '保存成片'; }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function renderToday(){
+    $$('.shot').forEach(el => {
+      const id = Number(el.dataset.shotCard);
+      const on = state.selected[id];
+      el.classList.toggle('selected', on);
+      const main = $('.shot-main', el);
+      if (main) main.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const stateEl = $('.state', el);
+      if (stateEl) stateEl.textContent = on ? '要' : '不要';
+      const up = state.uploads[id];
+      const upBtn = $('.shot-upload', el);
+      if (upBtn){
+        upBtn.classList.toggle('has-media', !!up);
+        upBtn.textContent = up ? '已换成我的素材（点击更换）' : '用我的照片/视频';
+      }
+      renderThumbMedia(el, id);
+    });
+  }
+
+  function renderThumbMedia(container, id){
+    const thumb = $('.thumb', container);
+    if (!thumb) return;
+    const svg = $('svg', thumb);
+    const img = $('img.thumb-media', thumb);
+    const vid = $('video.thumb-media', thumb);
+    const up = state.uploads[id];
+    if (!up){
+      if (svg) svg.style.display = '';
+      if (img){ img.hidden = true; img.removeAttribute('src'); }
+      if (vid){ vid.hidden = true; vid.pause(); vid.removeAttribute('src'); }
+      return;
+    }
+    if (svg) svg.style.display = 'none';
+    if (up.kind === 'image'){
+      if (img){
+        if (img.getAttribute('src') !== up.url) img.src = up.url;
+        img.hidden = false;
+      }
+      if (vid){ vid.hidden = true; vid.pause(); }
+    } else {
+      if (vid){
+        if (vid.getAttribute('src') !== up.url) vid.src = up.url;
+        vid.hidden = false;
+      }
+      if (img) img.hidden = true;
+    }
+  }
+
+  function clearUploads(){
+    state.uploads.forEach(u => { if (u && u.url) URL.revokeObjectURL(u.url); });
+    state.uploads = [null, null, null];
+    state.lastActiveMedia = null;
+    renderToday();
+    renderVlog();
+  }
+
+  function toggleShot(id){
+    const count = selectedShots().length;
+    if (state.selected[id] && count === 1){
+      showToast('至少留一个镜头');
+      return;
+    }
+    state.selected[id] = !state.selected[id];
+    renderToday();
+  }
+
+  function generate(){
+    const btn = $('#generateBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = 'AI 正在剪…';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = '生成我的 vlog';
+      showScreen('vlog');
+    }, 450);
+  }
+
+  function resetVlog(){
+    state.playing = false;
+    state.sceneIndex = 0;
+    state.elapsed = 0;
+    state.lastActiveMedia = null;
+    if (state.raf){ cancelAnimationFrame(state.raf); state.raf = null; }
+  }
+
+  function stopVlog(){
+    state.playing = false;
+    if (state.raf){ cancelAnimationFrame(state.raf); state.raf = null; }
+    if ($('#stage')) renderVlog();
+  }
+
+  function renderStageMedia(){
+    for (let id = 0; id < 3; id++){
+      const sceneEl = $('.stage .scene[data-scene="' + id + '"]');
+      if (!sceneEl) continue;
+      const layer = $('.media-layer', sceneEl);
+      if (!layer) continue;
+      const img = $('img.stage-media', layer);
+      const vid = $('video.stage-media', layer);
+      const up = state.uploads[id];
+      if (!up){
+        sceneEl.classList.remove('has-media');
+        if (img){ img.hidden = true; img.removeAttribute('src'); }
+        if (vid){ vid.hidden = true; vid.pause(); vid.removeAttribute('src'); }
+        continue;
+      }
+      sceneEl.classList.add('has-media');
+      if (up.kind === 'image'){
+        if (img){
+          if (img.getAttribute('src') !== up.url) img.src = up.url;
+          img.hidden = false;
+        }
+        if (vid){ vid.hidden = true; vid.pause(); }
+      } else {
+        if (vid){
+          if (vid.getAttribute('src') !== up.url) vid.src = up.url;
+          vid.hidden = false;
+        }
+        if (img) img.hidden = true;
+      }
+    }
+  }
+
+  function syncStageVideos(){
+    const shots = selectedShots();
+    const activeId = shots[state.sceneIndex] != null ? shots[state.sceneIndex] : 0;
+    for (let id = 0; id < 3; id++){
+      const up = state.uploads[id];
+      if (!up || up.kind !== 'video') continue;
+      const vid = $('.stage .scene[data-scene="' + id + '"] video.stage-media');
+      if (!vid) continue;
+      if (id === activeId && state.playing){
+        if (state.lastActiveMedia !== id){
+          try { vid.currentTime = 0; } catch (e) {}
+          state.lastActiveMedia = id;
+        }
+        try { const p = vid.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      } else {
+        try { vid.pause(); } catch (e) {}
+      }
+    }
+    if (!state.playing) state.lastActiveMedia = null;
+  }
+
+  function renderVlog(){
+    const st = STYLES[state.style];
+    const shots = selectedShots();
+    const stage = $('#stage');
+    if (!stage) return;
+
+    stage.dataset.style = state.style;
+    stage.classList.toggle('privacy-on', state.privacy);
+
+    const activeId = shots[state.sceneIndex] != null ? shots[state.sceneIndex] : 0;
+    $$('.stage .scene').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.scene) === activeId);
+    });
+    renderStageMedia();
+    syncStageVideos();
+
+    shots.forEach(id => {
+      const cap = $('#cap-' + id);
+      if (cap) cap.textContent = st.captions[id];
+    });
+
+    $('#sceneNo').textContent = '0' + (state.sceneIndex + 1) + ' / 0' + shots.length;
+    $('#privacyState').textContent = state.privacy ? '开' : '关';
+    $('#styleName').textContent = st.name;
+    $('#copyTitle').textContent = st.title;
+    $('#copyBody').textContent = st.body;
+    $('#copyTags').textContent = st.tags;
+    $('#playOverlay').classList.toggle('hidden', state.playing);
+    $('#playBtn').textContent = state.playing ? '暂停' : '播放';
+    $('#vlogProgress').style.width = state.playing ? ((state.elapsed / 3000) * 100) + '%' : '0%';
+  }
+
+  function startVlog(){
+    if (state.playing) return;
+    if (!selectedShots().length) return;
+    state.playing = true;
+    state.lastTick = performance.now();
+    state.lastActiveMedia = null;
+    renderVlog();
+    const tick = (now) => {
+      if (!state.playing) return;
+      const dt = now - state.lastTick;
+      state.lastTick = now;
+      state.elapsed += dt;
+      if (state.elapsed >= 3000){
+        state.elapsed = 0;
+        state.sceneIndex = (state.sceneIndex + 1) % selectedShots().length;
+        renderVlog();
+      } else {
+        const bar = $('#vlogProgress');
+        if (bar) bar.style.width = ((state.elapsed / 3000) * 100) + '%';
+      }
+      state.raf = requestAnimationFrame(tick);
+    };
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  function togglePlay(){
+    if (state.playing) stopVlog();
+    else startVlog();
+  }
+
+  function cycleStyle(){
+    const i = STYLE_ORDER.indexOf(state.style);
+    state.style = STYLE_ORDER[(i + 1) % STYLE_ORDER.length];
+    renderVlog();
+    showToast('已换成：' + STYLES[state.style].name + '版');
+  }
+
+  function copyText(){
+    const st = STYLES[state.style];
+    const text = '标题：' + st.title + '\n\n正文：' + st.body + '\n\n话题：' + st.tags + '\n';
+    const done = () => showToast('文案已复制');
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { showToast('复制失败，请手动选择文案'); }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function dateStamp(){
+    const d = new Date();
+    return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+
+  function sceneSvgDataUrl(sceneId){
+    const defsEl = document.querySelector('.defs defs');
+    const defsHtml = defsEl ? defsEl.innerHTML : '';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960" width="540" height="960"><defs>' + defsHtml + '</defs><use href="#scene-' + sceneId + '"/></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function loadImage(url){
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('image load failed'));
+      img.src = url;
+    });
+  }
+
+  async function prepareExportMedia(snapshot){
+    const map = {};
+    const sceneIds = ['corridor', 'canteen', 'dorm'];
+    for (const id of snapshot.shots){
+      const up = snapshot.uploads[id];
+      if (up && up.kind === 'image'){
+        try {
+          const img = await loadImage(up.url);
+          map[id] = { kind: 'image', el: img, isScene: false };
+          continue;
+        } catch (e) {}
+      }
+      if (up && up.kind === 'video'){
+        try {
+          const v = document.createElement('video');
+          v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+          v.src = up.url;
+          await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('video timeout')), 3000);
+            v.onloadeddata = () => { clearTimeout(timer); resolve(); };
+            v.onerror = () => { clearTimeout(timer); reject(new Error('video error')); };
+          });
+          map[id] = { kind: 'video', el: v, isScene: false };
+          continue;
+        } catch (e) {}
+      }
+      try {
+        const img = await loadImage(sceneSvgDataUrl(sceneIds[id]));
+        map[id] = { kind: 'image', el: img, isScene: true };
+      } catch (e) {
+        map[id] = null;
+      }
+    }
+    return map;
+  }
+
+  function drawCover(ctx, el, isVideo){
+    const mw = isVideo ? el.videoWidth : el.naturalWidth;
+    const mh = isVideo ? el.videoHeight : el.naturalHeight;
+    if (!mw || !mh) return false;
+    const scale = Math.max(540 / mw, 960 / mh);
+    const dw = mw * scale, dh = mh * scale;
+    try { ctx.drawImage(el, (540 - dw) / 2, (960 - dh) / 2, dw, dh); } catch (e) { return false; }
+    return true;
+  }
+
+  function drawExportMosaic(ctx){
+    function cells(x, y, w, h, cols, rows){
+      const cw = w / cols, ch = h / rows;
+      for (let i = 0; i < rows; i++){
+        for (let j = 0; j < cols; j++){
+          ctx.fillStyle = (i + j) % 2 === 0 ? '#3A2A1E' : '#FFF6E6';
+          ctx.fillRect(x + j * cw, y + i * ch, cw + 0.5, ch + 0.5);
+        }
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, w, h);
+    }
+    cells(230, 363, 70, 70, 6, 6);
+    cells(415, 390, 56, 34, 4, 2);
+  }
+
+  function drawExportFrame(ctx, W, H, time, snapshot, mediaMap){
+    const style = STYLES[snapshot.style];
+    const shots = snapshot.shots;
+    const per = 4.0;
+    const total = shots.length * per;
+    const idx = Math.min(shots.length - 1, Math.floor(time / per));
+    const local = clamp((time - idx * per) / per, 0, 1);
+    const shotId = shots[idx];
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#0E0B08';
+    ctx.fillRect(0, 0, W, H);
+    ctx.scale(W / 540, H / 960);
+
+    const m = mediaMap[shotId];
+    ctx.save();
+    const zoom = 1.03 + 0.06 * local;
+    ctx.translate(270, 480);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-270, -480);
+    let drawn = false;
+    if (m && m.kind === 'video') drawn = drawCover(ctx, m.el, true);
+    else if (m && m.el){
+      if (m.isScene){
+        try { ctx.drawImage(m.el, 0, 0, 540, 960); drawn = true; } catch (e) {}
+      } else {
+        drawn = drawCover(ctx, m.el, false);
+      }
+    }
+    if (!drawn){
+      const g = ctx.createLinearGradient(0, 0, 0, 960);
+      g.addColorStop(0, '#E9BE92'); g.addColorStop(1, '#B97A56');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 540, 960);
+    }
+    ctx.restore();
+
+    const tint = snapshot.style === 'cinematic' ? 'rgba(20,50,80,0.14)' : snapshot.style === 'funny' ? 'rgba(255,220,80,0.06)' : 'rgba(255,170,110,0.08)';
+    ctx.fillStyle = tint; ctx.fillRect(0, 0, 540, 960);
+
+    const fade = Math.min(clamp(local / 0.1, 0, 1), clamp((1 - local) / 0.1, 0, 1));
+    ctx.fillStyle = 'rgba(14,11,8,' + (1 - fade).toFixed(3) + ')';
+    ctx.fillRect(0, 0, 540, 960);
+
+    if (shotId === 2 && !snapshot.uploads[2] && snapshot.privacy) drawExportMosaic(ctx);
+
+    const topG = ctx.createLinearGradient(0, 0, 0, 150);
+    topG.addColorStop(0, 'rgba(0,0,0,0.38)');
+    topG.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = topG; ctx.fillRect(0, 0, 540, 150);
+    ctx.fillStyle = '#FFF8EC';
+    ctx.textAlign = 'left';
+    ctx.font = '700 13px Consolas, monospace';
+    ctx.fillText('12.16 / WED', 42, 48);
+    ctx.textAlign = 'right';
+    ctx.fillText(pad2(idx + 1) + ' / ' + pad2(shots.length), 498, 48);
+
+    const capG = ctx.createLinearGradient(0, 620, 0, 960);
+    capG.addColorStop(0, 'rgba(0,0,0,0)');
+    capG.addColorStop(0.55, 'rgba(20,12,6,0.68)');
+    capG.addColorStop(1, 'rgba(20,12,6,0.68)');
+    ctx.fillStyle = capG; ctx.fillRect(0, 600, 540, 360);
+    ctx.fillStyle = '#FFF8EC';
+    ctx.textAlign = 'left';
+    ctx.font = snapshot.style === 'funny'
+      ? '800 32px "PingFang SC","Microsoft YaHei",sans-serif'
+      : '600 30px "Songti SC","STSong","SimSun",serif';
+    const lines = wrapText(ctx, style.captions[shotId], 438);
+    let y = 810;
+    lines.slice(0, 3).forEach(l => { ctx.fillText(l, 62, y); y += 42; });
+
+    const p = clamp(time / total, 0, 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(0, 950, 540, 6);
+    ctx.fillStyle = '#FFD27A';
+    ctx.fillRect(0, 950, 540 * p, 6);
+    ctx.restore();
+  }
+
+  function updateExportProgress(pct, text){
+    const bar = $('#exportBar');
+    const label = $('#exportText');
+    if (bar) bar.style.width = clamp(pct, 0, 100) + '%';
+    if (label && text) label.textContent = text;
+  }
+
+  async function exportVideo(){
+    if (state.exporting) return;
+    const shots = selectedShots();
+    if (!shots.length){ showToast('至少留一个镜头'); return; }
+    const mime = pickMime();
+    if (!mime || !window.MediaRecorder){
+      showToast('这个浏览器不支持直接导出，请用 Chrome / Edge，或用手机录屏');
+      return;
+    }
+    state.exporting = true;
+    const btn = $('#exportBtn');
+    const box = $('#exportBox');
+    if (btn){ btn.disabled = true; btn.textContent = '正在准备…'; }
+    if (box) box.hidden = false;
+    updateExportProgress(0, '准备素材…');
+
+    const snapshot = {
+      style: state.style,
+      privacy: state.privacy,
+      shots: shots.slice(),
+      uploads: state.uploads.map(u => u ? { kind: u.kind, url: u.url } : null)
+    };
+    const per = 4.0;
+    const total = snapshot.shots.length * per;
+
+    try {
+      const mediaMap = await prepareExportMedia(snapshot);
+      const canvas = document.createElement('canvas');
+      canvas.width = 720; canvas.height = 1280;
+      const ctx = canvas.getContext('2d');
+      const stream = canvas.captureStream(30);
+      let recorder;
+      try {
+        recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4200000 });
+      } catch (e) {
+        recorder = new MediaRecorder(stream);
+      }
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+      recorder.start(200);
+      if (btn) btn.textContent = '正在生成成片…';
+
+      const start = performance.now();
+      const tick = () => {
+        const elapsed = (performance.now() - start) / 1000;
+        const t = Math.min(elapsed, total);
+        const idx = Math.min(snapshot.shots.length - 1, Math.floor(t / per));
+        snapshot.shots.forEach((id, i) => {
+          const m = mediaMap[id];
+          if (m && m.kind === 'video' && m.el){
+            if (i === idx){
+              if (m.el.paused){ try { m.el.currentTime = 0; const p = m.el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+            } else {
+              try { m.el.pause(); } catch (e) {}
+            }
+          }
+        });
+        drawExportFrame(ctx, canvas.width, canvas.height, t, snapshot, mediaMap);
+        updateExportProgress((t / total) * 100, '正在生成成片… ' + Math.round((t / total) * 100) + '%');
+        if (elapsed < total){
+          requestAnimationFrame(tick);
+        } else {
+          setTimeout(() => { try { recorder.stop(); } catch (e) {} }, 180);
+        }
+      };
+      requestAnimationFrame(tick);
+      await stopped;
+      const blob = new Blob(chunks, { type: mime.split(';')[0] });
+      if (!blob.size) throw new Error('empty video');
+      const ext = mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+      const filename = '场记-成片-' + dateStamp() + '.' + ext;
+      downloadBlob(blob, filename);
+      updateExportProgress(100, '已保存：' + filename);
+      showToast('成片已保存，可发到手机或直接上传 B 站/抖音');
+    } catch (e) {
+      console.error(e);
+      updateExportProgress(0, '导出失败');
+      showToast('导出失败，请用 Chrome / Edge 重试，或用手机录屏');
+    } finally {
+      state.exporting = false;
+      if (btn){ btn.disabled = false; btn.textContent = '保存成片'; }
+      setTimeout(() => { if (box) box.hidden = true; }, 4000);
+    }
+  }
+
+  app.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    if (action === 'start') showScreen('today');
+    else if (action === 'shot') toggleShot(Number(el.dataset.shot));
+    else if (action === 'upload'){
+      const card = el.closest('.shot');
+      const input = card ? $('.shot-file', card) : null;
+      if (input) input.click();
+    }
+    else if (action === 'generate') generate();
+    else if (action === 'play') togglePlay();
+    else if (action === 'style') cycleStyle();
+    else if (action === 'copy') copyText();
+    else if (action === 'export') exportVideo();
+    else if (action === 'next-timeline') showScreen('timeline');
+    else if (action === 'back-today') showScreen('today');
+    else if (action === 'again'){
+      state.selected = [true, true, true];
+      state.style = 'healing';
+      state.privacy = true;
+      const cb = $('#privacyToggle');
+      if (cb) cb.checked = true;
+      clearUploads();
+      resetVlog();
+      showScreen('today');
+    }
+    else if (action === 'home'){
+      state.selected = [true, true, true];
+      state.style = 'healing';
+      state.privacy = true;
+      const cb = $('#privacyToggle');
+      if (cb) cb.checked = true;
+      clearUploads();
+      resetVlog();
+      showScreen('welcome');
+    }
+  });
+
+  $('#privacyToggle').addEventListener('change', (e) => {
+    state.privacy = e.target.checked;
+    renderVlog();
+  });
+
+  app.addEventListener('change', (e) => {
+    const input = e.target.closest ? e.target.closest('.shot-file') : null;
+    if (!input) return;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const slot = Number(input.dataset.shot);
+    if (!/^image\//.test(file.type) && !/^video\//.test(file.type)){
+      showToast('请选择照片或视频');
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024){
+      showToast('文件太大了，请选择 100MB 以内的素材');
+      return;
+    }
+    const kind = /^image\//.test(file.type) ? 'image' : 'video';
+    const url = URL.createObjectURL(file);
+    if (state.uploads[slot] && state.uploads[slot].url) URL.revokeObjectURL(state.uploads[slot].url);
+    state.uploads[slot] = { kind: kind, url: url };
+    state.selected[slot] = true;
+    renderToday();
+    renderVlog();
+    showToast('已换成你的' + (kind === 'image' ? '照片' : '视频') + '，只在本机预览');
+  });
+
+  renderToday();
+  const screen = new URLSearchParams(location.search).get('screen');
+  if (screen === 'today' || screen === 'vlog' || screen === 'timeline') showScreen(screen);
+  else showScreen('welcome');
+})();
+</script>
+</body>
+</html>
